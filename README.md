@@ -52,8 +52,7 @@ pavucontrol --version
 
 - `charly.yml` — the `desktop-media:` candy entity: the `require:` dep, the
   `arch` package arm, the `plan:` file/package `check:` steps.
-- `CHANGELOG/` — per-CalVer release notes.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `README.md` — this user overview.
 
 ## Related
