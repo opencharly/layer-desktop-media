@@ -1,59 +1,39 @@
-# AGENTS.md — layer-desktop-media
+# layer-desktop-media — agent rules
 
-Standalone candy repo for the `desktop-media` layer — the GStreamer/VLC codec
-set, thumbnailer libs, and the ALSA↔PipeWire bridge for a KDE workstation. The
-candy lives in `charly.yml` at the repo root: the `require:` dep on
-`pod-pipewire`, the `arch` package arm, and the `plan:` file/package `check:`
-steps. It carries an owning `desktop-media-skill:` entity, projected as
-`/charly-selkies:desktop-media`.
+> The org rulebook is the umbrella `AGENTS.md` (opencharly/opencharly). It governs this repo.
+> This file adds the rules only this repo has; read the org rulebook first.
 
-Canonical files:
+## C0 for this repo
 
-- `charly.yml` — the `desktop-media:` candy entity and its `desktop-media-skill:`
-  skill entity.
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-- `README.md` — user overview only; never agent guidance.
+- `/charly-selkies:desktop-media` — before editing, building or troubleshooting the `desktop-media` candy: the KDE workstation media stack (GStreamer/VLC codecs, thumbnailers, the ALSA↔PipeWire bridge), its packages and the `plan:` checks that prove them.
+- `/charly-selkies:pipewire` — before changing the ALSA bridge, which routes through PipeWire.
+- `/charly-selkies:ffmpeg` — before changing a codec claim: the full FFmpeg build (RPM Fusion free on Fedora, core/extra on Arch) that downstream media consumers use.
+- `/charly-image:layer` — before editing any field or plan step of `charly.yml`.
 
-## Load these skills first (R0)
+## Every media claim is a check on the arch arm
 
-- `/charly-selkies:desktop-media` — the owning skill: the KDE workstation media
-  stack (GStreamer/VLC codecs, thumbnailers, the ALSA↔PipeWire bridge), its
-  packages, and the `plan:` checks that prove them. Load before editing,
-  building, or troubleshooting the layer.
-- `/charly-selkies:pipewire` — the PipeWire audio/media server the candy's ALSA
-  bridge routes through.
-- `/charly-selkies:ffmpeg` — the transcoder stack (the full FFmpeg build: RPM Fusion free on Fedora, core/extra on Arch) used
-  by downstream media consumers. Load when changing codec claims.
-- `/charly-image:layer` — the candy authoring reference (`charly.yml` schema,
-  `plan:` step verbs incl. `check:`, per-distro `distro:` arms, package sections).
-  Load before editing any entity field or plan step.
+*Enforces: C8.* **When:** a change adds, removes or relies on a package or file of the candy.
+**Do:** state it as an observable `check:` step in the candy's `plan:` (a GStreamer `libav`/`va`
+plugin `.so`, the `pipewire-alsa` package and its `/etc/alsa/conf.d/99-pipewire-default.conf`
+drop-in, the `pavucontrol` and `ffmpegthumbnailer` binaries), valid on the `arch` arm it runs
+on. **Done when:** `charly check box` on a box composing the candy passes every step.
+*Detail:* `/charly-selkies:desktop-media`.
 
-## Build / validate / test
+## No host firmware
 
-- The merge gate is the **org-wide** `charly/pr-validator` (required check
-  `validate / validate`, defined in `opencharly/.github`); this repo has **no
-  per-repo candy gate** and ships only `.github/workflows/tag-on-merge.yml`.
-- The candy's `plan:` `check:` steps are the functional evidence: the GStreamer
-  `libav`/`va` plugin `.so` files, the `pipewire-alsa` package and its
-  `/etc/alsa/conf.d/99-pipewire-default.conf` drop-in, and the
-  `pavucontrol`/`ffmpegthumbnailer` binaries. They must stay valid on the `arch`
-  arm they run on.
+*Enforces: C4.* **When:** a change touches the candy's packages. **Do:** keep host-firmware
+packages (`alsa-firmware`, `sof-firmware`) out: the streamed VM has no physical audio hardware.
+**Done when:** the candy lists neither. *Detail:* `/charly-selkies:desktop-media`.
 
-## Modify this repo
+## The gate
 
-- Edit the `desktop-media:` candy entity in `charly.yml`. The `require:` dep pins
-  the PipeWire provider; a package or behaviour change that a downstream box
-  relies on belongs in the `plan:` as an observable `check:` step.
-- Host-firmware entries (`alsa-firmware`, `sof-firmware`) are deliberately
-  excluded — the streamed VM has no physical audio hardware.
+| Change class | Command |
+|---|---|
+| candy (`charly.yml`) | `charly check box <box>` on a box composing the candy (`CHARLY_REPO_OVERRIDE=github.com/opencharly/layer-desktop-media=<worktree>`), then the bed whose image stacks it |
+| guidance (`*.md`) | `node scripts/check-guidance.mjs --root <worktree> --umbrella <umbrella>` reports OK |
 
-## Landing
+## Where things are documented
 
-- PR-only. Every change lands through a pull request; the org-required
-  `charly/pr-validator` validates the diff and body and arms native auto-merge
-  on PASS. Direct pushes to `main` are blocked.
-- History is `git log`: one squash commit per PR, whose message is the PR title and
-  body, at its CalVer tag.
-- The authoritative rulebook is the umbrella `AGENTS.md` in
-  `opencharly/opencharly` and `charly/AGENTS.md` in the charly repo. Do not
-  restate its rules here.
+- `charly.yml` — the `desktop-media:` candy and its `desktop-media-skill:` node.
+- `.agents/skills/desktop-media/SKILL.md` — the skill `/charly-selkies:desktop-media`.
+- `README.md` — what the candy provides and how to compose it.
