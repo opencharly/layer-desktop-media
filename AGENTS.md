@@ -22,7 +22,7 @@ Canonical files:
   building, or troubleshooting the layer.
 - `/charly-selkies:pipewire` — the PipeWire audio/media server the candy's ALSA
   bridge routes through.
-- `/charly-selkies:ffmpeg` — the transcoder stack (negativo17 nonfree build) used
+- `/charly-selkies:ffmpeg` — the transcoder stack (the full FFmpeg build: RPM Fusion free on Fedora, core/extra on Arch) used
   by downstream media consumers. Load when changing codec claims.
 - `/charly-image:layer` — the candy authoring reference (`charly.yml` schema,
   `plan:` step verbs incl. `check:`, per-distro `distro:` arms, package sections).
